@@ -95,11 +95,100 @@ function ventasPorCiudad(ventas, ciudad) {
     return total;
 }
 
+// ================================================================================
+// MINIRETO 3: versiones con métodos de arreglo, agrupaciones y rankings
+// =================================================================================
+
+// Normaliza una ciudad: quita espacios, pasa a minúscula y capitaliza la primera letra con trim().toLowerCase()
+// "medellín" -> "Medellín", "Bogotá " -> "Bogotá"
+// arreglo.reduce((acc, elemento) => nuevoAcc, valorInicial) significa lo siguiente:
+// acc es el acumulador es decir, es lo mismo que la variable let total = 0 de los ciclos del minireto 2
+// elementos es la enta actual, la misma que se uso en el for.. of
+// lo que devuelve la flecha pasa a ser el acumulador de la siguiente vuelta
+// valorInicial es con lo que arranca el acc (el 0 o el {})
+
+
+
+// Esta función es auxiliar, es para dejar el nombre en un formato único, normalizamos los datos.
+//.charAt(0).toUpperCase() toma la primera letra y la pone en mayúscula
+//slice(1) toma el resto del texto desde la posición 1. así los registros quedan con la misma clave, ejemplo Medellín
+function normalizarCiudad(ciudad) {
+    const limpia = ciudad.trim().toLowerCase();
+    return limpia.charAt(0).toUpperCase() + limpia.slice(1);
+}
+
+
+// reduce SIEMPRE con valor inicial (0): sin él, un arreglo vacío lanzaría error
+function totalVendidoM(ventas) {
+    return ventas.reduce((acc, venta) => acc + valorVenta(venta), 0);
+}
+
+// Esta función es igual a la anterior pero en este caso suma venta.cantidad en vez del valor:
+// 0 + 2 + 1 + 1 + 1 + 3 + 2 + 1 + 0 + 2 + 4 + 1 + 3 = 21
+function unidadesVendidasM(ventas) {
+    return ventas.reduce((acc, venta) => acc + venta.cantidad, 0);
+}
+
+
+// filter (qué filtro) -> map (qué transformo) -> reduce (qué acumulo)
+// Aquí el filtro se queda con las ventas cuya ciudad normalizada coincide, y luego con el map devuelve un arreglo nuevo
+// el reduce, recuerda que acumula, entonces va sumando los valores de venta1, venta2, etc.
+function ventasPorCiudadM(ventas, ciudad) {
+    const buscada = ciudad.trim().toLowerCase();
+    return ventas
+        .filter(venta => venta.ciudad.trim().toLowerCase() === buscada)
+        .map(venta => valorVenta(venta))
+        .reduce((acc, valor) => acc + valor, 0);
+}
+
+
+// Objeto como diccionario: la clave es la ciudad normalizada, el valor es el total
+// En este caso el acumulador no es un n[umero sino un objeto{} usado como diccionario, clave= ciudad, valor= dinero
+// Si no se hubiese normalizado por ciudad habría quedado una quinta clave 'medellín' con 135.000
+function totalPorCiudad(ventas) {
+    return ventas.reduce((acc, venta) => {
+        const ciudad = normalizarCiudad(venta.ciudad);
+        acc[ciudad] = (acc[ciudad] || 0) + valorVenta(venta);
+        return acc;
+    }, {});
+}
+
+// Diccionario: la clave es el producto, el valor son las unidades acumuladas y se suma la cantidad
+function unidadesPorProducto(ventas) {
+    return ventas.reduce((acc, venta) => {
+        const producto = venta.producto.trim();
+        acc[producto] = (acc[producto] || 0) + venta.cantidad;
+        return acc;
+    }, {});
+}
+
+// Agrupa dinero por producto, convierte el diccionario en arreglo, ordena y recorta
+function topProductosPorValor(ventas, k) {
+    const valorPorProducto = ventas.reduce((acc, venta) => {
+        const producto = venta.producto.trim();
+        acc[producto] = (acc[producto] || 0) + valorVenta(venta);
+        return acc;
+    }, {});
+
+    return Object.entries(valorPorProducto)               // arreglo NUEVO de [producto, valor]
+        .map(([producto, valor]) => ({ producto, valor }))
+        .sort((a, b) => b.valor - a.valor)                // mayor a menor
+        .slice(0, k);                                     // los k primeros
+}
+
+
 module.exports = {
     valorVenta,
     totalVendido,
     unidadesVendidas,
     ventaMayor,
     ticketPromedio,
-    ventasPorCiudad
+    ventasPorCiudad,
+    normalizarCiudad,
+    totalVendidoM,
+    unidadesVendidasM,
+    ventasPorCiudadM,
+    totalPorCiudad,
+    unidadesPorProducto,
+    topProductosPorValor
 };
