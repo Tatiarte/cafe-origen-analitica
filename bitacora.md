@@ -155,3 +155,22 @@ Resultado a mano: 985.000 / 11 ≈ 89.545,45. El programa devuelve 89545.4545...
 | ventaMayor | null | No existe ningún registro que devolver |
 | ticketPromedio | 0 | Se evita dividir 0/0 (daría NaN) con `if (validas === 0)` |
 | ventasPorCiudad | 0 | No hay ventas que sumar |
+
+## Minireto 3 - Métodos de arreglo, agrupaciones y rankings
+
+### Preguntas de la sesión por función
+
+| Función | ¿Qué recorro? | ¿Qué filtro? | ¿Qué transformo? | ¿Qué acumulo? | ¿Cómo agrupo? |
+|---|---|---|---|---|---|
+| totalVendidoM | Cada venta | Nada | Nada (valorVenta se calcula dentro del reduce) | Suma de valorVenta, inicia en 0 | No agrupo |
+| unidadesVendidasM | Cada venta | Nada | Nada | Suma de cantidad, inicia en 0 | No agrupo |
+| ventasPorCiudadM | Cada venta | Las de la ciudad buscada (normalizada) | Cada venta a su valor (map) | Suma de valores, inicia en 0 | No agrupo |
+| totalPorCiudad | Cada venta | Nada | Nombre de ciudad normalizado | Dinero por ciudad | Diccionario: clave = ciudad normalizada |
+| unidadesPorProducto | Cada venta | Nada | Nombre de producto con trim | Unidades por producto | Diccionario: clave = producto |
+| topProductosPorValor | Cada venta y luego cada par producto/valor | Nada; slice recorta a los k primeros | Diccionario a arreglo de objetos {producto, valor} | Dinero por producto | Diccionario por producto, luego sort descendente |
+
+### Decisiones
+- `reduce` siempre lleva valor inicial: sin él, un arreglo vacío lanzaría error en lugar de devolver 0.
+- `sort` modifica el arreglo sobre el que se llama. En `topProductosPorValor` se ordena el arreglo nuevo que devuelve `Object.entries`, así `ventas` no se toca. Si se ordenara `ventas` directamente se usaría `[...ventas].sort(...)`.
+- Las ciudades se normalizan con `trim().toLowerCase()` y primera letra en mayúscula, así "medellín" y "Medellín" caen en el mismo grupo.
+- Cada versión con métodos se verificó contra su versión con ciclo en `verificar.js` con tres entradas (completo, un elemento, vacío): todos los pares dan OK.
