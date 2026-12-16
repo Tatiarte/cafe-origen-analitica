@@ -10,28 +10,25 @@ Construir una base de datos inicial que permita realizar análisis mediante reco
 
 ## Estructura del proyecto
 
+```
 cafe-origen-analitica/
 ├── src/
 │   ├── datos.js
 │   ├── analitica.js
-│   └── explorar.js
+│   ├── explorar.js
+│   └── pruebas.js
 ├── bitacora.md
 └── README.md
-
-
-## Tecnologías
-
-- JavaScript
-- Node.js
-- Git y GitHub
+```
 
 ## Ejecución
 
-Desde la terminal, ejecutar:
-
-bash
-node src/explorar.js
+```bash
+node src/explorar.js   # exploración de los datos
+node src/pruebas.js    # pruebas de las funciones de analítica
+```
 
 ## Estado del proyecto
 
-Primer minireto: creación y exploración inicial de los datos de ventas.
+- Minireto 1: datos y exploración inicial.
+- Minireto 2: indicadores con ciclos (total, unidades, venta mayor, ticket promedio, ventas por ciudad).

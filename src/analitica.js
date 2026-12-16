@@ -1,5 +1,4 @@
 // ==================================================================
-// Este archivo se crea para cumplir el minireto 1 de la semana 1
 // analitica.js: funciones de análisis del minireto 2
 // ==================================================================
 
@@ -74,9 +73,9 @@ function ticketPromedio(ventas) {
         }
     }
 
-    // Este if final es porque si el arreglo esta vacio validas queda en 0 entonces totsl/validas quedaría en 0/0 es decir, daría NaN.
+    // Este if final es porque si el arreglo esta vacio validas queda en 0 entonces total/validas quedaría en 0/0 es decir, daría NaN.
     // El minireto dice que no se puede NaN con arreglo vacío, entonces preguntamos con el if antes de dividir
-    if(validas === 0){                  // este seria un caso border en caso de que haya un areglo vacio 
+    if (validas === 0) {                  // este seria un caso border en caso de que haya un areglo vacio 
         return 0;                       // Evita dividir entre 0
     }
     return total / validas;
@@ -84,17 +83,16 @@ function ticketPromedio(ventas) {
 
 // ventasPorCiudad
 
-function ventasPorCiudad(ventas, ciudad){
+function ventasPorCiudad(ventas, ciudad) {
     let total = 0;
     const buscada = ciudad.trim().toLowerCase();
-    for(const venta of ventas){
-
-    // venta.ciudad busca por ejemplo "medellín ", .trim() quita los espacios sobrantes: "medellín", luego .toLowerCase() lo pasa a minuscula.
-        if(venta.ciudad.trim().toLowerCase() === buscada){
-        total += valorVenta(venta)
+    for (const venta of ventas) {
+        // .trim() quita espacios sobrantes y .toLowerCase() pasa a minúscula
+        if (venta.ciudad.trim().toLowerCase() === buscada) {
+            total += valorVenta(venta);
+        }
     }
-}
-return total;
+    return total;
 }
 
 module.exports = {
