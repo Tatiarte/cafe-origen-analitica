@@ -407,4 +407,134 @@ Queda **`totalCiudadUnaPasada`**.
 - **Conclusión:** la cadena sería razonable con pocos datos o en scripts
   puntuales. Para el motor, que corre en un servidor con memoria limitada, gana
   la una pasada. Es equivalente a `ventasPorCiudad` (Minireto 2), así que la
-  función ya existía con ciclo; la cadena queda solo como ejemplo documentado.
+  función ya existía con ciclo; la cadena queda solo como ejemplo documentado
+  
+## Minireto 8 - Documento de rendimiento (v0.2)
+
+> **Aclaración:** el archivo `src/rendimiento.js` no hace parte de lo que pide
+> el Minireto 8. Se implementó por decisión propia para obtener el tiempo
+> medido de cada función con n = 10.000 y llenar `RENDIMIENTO.md` con
+> evidencia.
+
+### Qué se hizo
+- Se creó `RENDIMIENTO.md` en la raíz con la clasificación de todas las
+  funciones del motor (tiempo, espacio, justificación con el código y medición),
+  la proyección a 1.000.000 de ventas, los riesgos ordenados y el plan de
+  optimización.
+
+### Mediciones con n = 10.000 (mediana de varias repeticiones)
+
+| Función | Tiempo (ms) |
+|---|---|
+| valorVenta | < 0,001 |
+| normalizarCiudad | 0,001 |
+| totalVendido | 0,113 |
+| unidadesVendidas | 0,087 |
+| ventaMayor | 0,097 |
+| ticketPromedio | 0,018 |
+| ventasPorCiudad | 0,226 |
+| totalVendidoM | 0,078 |
+| unidadesVendidasM | 0,073 |
+| ventasPorCiudadM | 0,349 |
+| totalPorCiudad | 1,429 |
+| unidadesPorProducto | 0,487 |
+| topProductosPorValor | 0,496 |
+| ventasDelDia | 0,127 |
+| **clientesRecurrentes** | **422,134** |
+| totalCiudadCadena | 1,367 |
+| totalCiudadUnaPasada | 0,624 |
+| generarVentas | 1,079 |
+
+Los tiempos menores a 1 ms son ruidosos: `ticketPromedio` salió más rápida que
+`totalVendido` aunque hace el mismo recorrido con una condición extra, y ambas
+son O(n). `valorVenta` marcó 0 porque una multiplicación es más rápida que la
+resolución del reloj.
+
+### Proyección a 1.000.000 de ventas
+- Funciones lineales: se multiplica por 100 (por ejemplo, `totalVendido` pasa
+  de 0,113 ms a ≈ 11 ms).
+- `clientesRecurrentes`: entre **2,1 horas** (cuadrático puro desde n = 100.000
+  con 76,9 s) y **4,3 horas** (exponente efectivo medido ≈ 2,3). Desde n =
+  10.000 con cuadrático puro daría 70 minutos, pero de 10.000 a 100.000 el
+  tiempo creció x182 y no x100, así que esa cota es poco confiable.
+- Son extrapolaciones: a ese tamaño influyen la memoria caché y el recolector
+  de basura.
+
+### Riesgos (de mayor a menor)
+1. `clientesRecurrentes`: tiempo cuadrático.
+2. `totalCiudadCadena`: memoria O(n) y 2,2 veces más lenta que la versión de
+   una pasada (1,367 ms frente a 0,624 ms).
+3. `ventasDelDia` y `ventasPorCiudadM`: memoria O(n) por el `filter`.
+4. `topProductosPorValor`.
+5. `totalPorCiudad` y `unidadesPorProducto`.
+6. Funciones O(n) con memoria O(1).
+7. Funciones O(1).
+
+Criterio: primero cuánto crece el tiempo, luego la memoria adicional, y por
+último si el costo depende de algo que puede crecer.
+
+### Plan de optimización (solo idea)
+- **Trabajo que se repite:** cada venta se compara con todas las siguientes, y
+  `includes` recorre otra vez la lista de clientes ya anotados.
+- **Información a guardar:** un diccionario de conteos por cliente, llenado en
+  una sola pasada; los recurrentes son los que tienen conteo ≥ 2.
+- **Resultado esperado:** de O(n²) a O(n), con memoria O(k) (k = clientes
+  distintos). No se implementa todavía.
+
+### Revisión de un compañero
+-   **Revisor:** Ramael
+
+-   **Observación:**
+
+    El documento se entiende y tiene una estructura lógica. Primero
+    explica cómo se hicieron las mediciones, después clasifica las
+    funciones, compara sus comportamientos y finalmente propone una
+    optimización. Es especialmente acertado que diferencie el
+    crecimiento teórico (Big O) de los tiempos medidos, porque evita
+    confundir velocidad puntual con eficiencia algorítmica.
+
+    Encontré cuatro aspectos que convendría revisar:
+
+    1.  **Proyección de `clientesRecurrentes`:** hay una inconsistencia
+        matemática. Si se parte de 76,9 segundos y se multiplica por
+        `10^2.3`, el resultado es aproximadamente 15.336 segundos, es
+        decir, 4,26 horas. La cifra de 2,1 horas corresponde al
+        crecimiento cuadrático puro. Conviene aclarar que son dos
+        escenarios distintos, no un intervalo garantizado.
+
+    2.  **Complejidad de `totalCiudadCadena`:** la clasificación O(n) en
+        tiempo es correcta si se hacen una cantidad constante de
+        recorridos. Sin embargo, decir que crea n copias de objetos
+        depende de cómo esté implementado el `map`. Conviene comprobarlo
+        directamente en el código.
+
+    3.  **Complejidad de `topProductosPorValor`:** O(n + p log p) es
+        correcta. La justificación también es importante: ordenar los
+        productos agrupados no equivale a ordenar todas las ventas. Es
+        un buen ejemplo de cómo identificar qué estructura de datos está
+        pagando el costo de `sort`.
+
+    4.  **Orden de `clientesRecurrentes`:** la observación sobre el
+        orden de salida es pertinente. Un diccionario puede conservar el
+        orden de primera aparición, pero eso no garantiza reproducir el
+        orden de primera repetición de la implementación original. Es
+        una diferencia funcional que debe verificarse.
+
+-   **Respuesta:**
+
+    Aceptaría las observaciones y haría los siguientes ajustes:
+
+    -   Precisar la proyección de `clientesRecurrentes` como dos
+        escenarios estimados: 2,1 horas bajo crecimiento cuadrático y
+        4,3 horas bajo el exponente efectivo observado.
+    -   Verificar en el código si `totalCiudadCadena` realmente crea
+        copias de objetos o solamente arreglos intermedios.
+    -   Mantener la clasificación de `topProductosPorValor`, porque su
+        complejidad está correctamente justificada.
+    -   Probar la versión optimizada de `clientesRecurrentes` con los 12
+        registros originales para comprobar que conserva el resultado y
+        el orden esperado.
+
+    La estructura general del documento se puede conservar. No considero
+    necesario reescribirlo: los ajustes son puntuales y mejoran la
+    precisión técnica.
