@@ -196,6 +196,52 @@ function ventasDelDia(ventas, fecha) {
     };
 }
 
+// ================================================================================================================================
+// MINIRETO 5: versiones instrumentadas (cuentan operaciones) "contador" es un objeto { operaciones: 0 }. Se pasa por REFERENCIA:
+// la función modifica el mismo objeto que recibió, así quien llama puede leer el resultado después.
+// ================================================================================================================================
+
+// Visita cada venta una vez: 1 operación por vuelta
+function totalVendidoOps(ventas, contador) {
+    let total = 0;
+    for (const venta of ventas) {
+        contador.operaciones += 1;            // visita
+        total += valorVenta(venta);
+    }
+    return total;
+}
+
+// Por vuelta: 1 visita + 1 comparación
+// (mayor === null en la primera vuelta, valor contra valor en las demás)
+function ventaMayorOps(ventas, contador) {
+    let mayor = null;
+    for (const venta of ventas) {
+        contador.operaciones += 1;            // visita
+        contador.operaciones += 1;            // comparación
+        if (mayor === null || valorVenta(venta) > valorVenta(mayor)) {
+            mayor = venta;
+        }
+    }
+    return mayor;
+}
+
+// Por vuelta: 1 visita + 1 consulta al diccionario (acc[ciudad] || 0)
+function totalPorCiudadOps(ventas, contador) {
+    const acc = {};
+    for (const venta of ventas) {
+        contador.operaciones += 1;            // visita
+        const ciudad = normalizarCiudad(venta.ciudad);
+        contador.operaciones += 1;            // consulta al diccionario
+        acc[ciudad] = (acc[ciudad] || 0) + valorVenta(venta);
+    }
+    return acc;
+}
+
+// Función de complejidad constante: no importa cuántas ventas haya
+function primeraVenta(ventas, contador) {
+    contador.operaciones += 1;                // un solo acceso por índice
+    return ventas.length > 0 ? ventas[0] : null;
+}
 
 module.exports = {
     valorVenta,
@@ -211,5 +257,9 @@ module.exports = {
     totalPorCiudad,
     unidadesPorProducto,
     topProductosPorValor,
-    ventasDelDia
+    ventasDelDia,
+    totalVendidoOps,
+    ventaMayorOps,
+    totalPorCiudadOps,
+    primeraVenta
 };

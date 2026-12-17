@@ -14,6 +14,7 @@ node src/explorar.js    # exploración de los datos
 node src/pruebas.js     # pruebas de las funciones con ciclos
 node src/verificar.js   # verifica que ciclo y métodos den el mismo resultado
 node src/depuracion.js  # COMPLEMENTARIO: reproduce los errores reportados
+node src/medir.js       # mide cuántas operaciones hace cada función (Big O) 
 ```
 > **Nota:** `src/depuracion.js` no es un entregable del Minireto 4. Es un
 > archivo complementario que se agregó para reproducir los dos errores
@@ -29,6 +30,7 @@ node src/depuracion.js  # COMPLEMENTARIO: reproduce los errores reportados
 - ¿Cuántas unidades se vendieron de cada producto?
 - ¿Cuáles son los 3 productos que más dinero generaron?
 - ¿Cómo le fue a un día específico? (y qué muestra un día sin ventas)
+- ¿Cómo crece el trabajo de cada función cuando crecen los datos?
 
 ## Estructura del proyecto
 
@@ -40,8 +42,10 @@ cafe-origen-analitica/
 │   ├── explorar.js
 │   ├── pruebas.js
 │   ├── verificar.js
-│   ├── depuracion.js
-│   └── reporte.js
+│   ├── depuracion.js   <- complementario (no lo pide el reto)
+│   ├── reporte.js
+│   ├── generador.js
+│   └── medir.js
 ├── bitacora.md
 └── README.md
 ```
@@ -52,3 +56,4 @@ cafe-origen-analitica/
 - Minireto 2: indicadores con ciclos.
 - Minireto 3: métodos de arreglo, agrupaciones y ranking.
 - Minireto 4: reporte de negocio v0.1 y depuración de errores.
+- Minireto 5: generador de datos y medición de complejidad (Big O).

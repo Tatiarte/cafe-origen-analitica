@@ -205,3 +205,57 @@ Resultado a mano: 985.000 / 11 ≈ 89.545,45. El programa devuelve 89545.4545...
 - `node src/reporte.js` se ejecutó sin errores.
 - Se buscó `NaN` y `undefined` en la salida: ninguna coincidencia.
 - La sección de ciudades muestra 4 grupos, sin duplicados.
+
+
+## Minireto 5 - Generador de datos y complejidad (Big O)
+
+### Predicción
+
+**Aclaración:** esta predicción se escribió después de ejecutar `medir.js`,
+no antes. Por eso no sirve como prueba de que anticipé el resultado. Lo que
+sigue es el razonamiento que hice a partir del código, y luego lo comparo con
+lo medido.
+
+Si n se multiplica por 10:
+- `totalVendidoOps`: tiene un solo ciclo que visita cada venta una vez, así
+  que las operaciones se multiplican por 10.
+- `ventaMayorOps`: un solo ciclo con 2 operaciones por vuelta, así que también
+  se multiplican por 10 (el doble de operaciones, pero el mismo crecimiento).
+- `totalPorCiudadOps`: un solo ciclo y un diccionario de solo 4 claves, así que
+  se multiplican por 10.
+- `primeraVenta`: no tiene ciclo, un solo acceso por índice, así que no cambia
+  (x1).
+
+### Resultados medidos
+
+| n | totalVendido | ventaMayor | totalPorCiudad | primeraVenta |
+|---|---|---|---|---|
+| 100 | 100 | 200 | 200 | 1 |
+| 1.000 | 1.000 | 2.000 | 2.000 | 1 |
+| 10.000 | 10.000 | 20.000 | 20.000 | 1 |
+| 100.000 | 100.000 | 200.000 | 200.000 | 1 |
+
+Factor de crecimiento al multiplicar n por 10: x10 en las tres funciones
+lineales y x1 en primeraVenta, en los tres saltos (100→1.000, 1.000→10.000
+y 10.000→100.000).
+
+### Comparación con la predicción
+
+El razonamiento coincide con lo medido: las tres funciones lineales crecieron
+x10 en cada salto y `primeraVenta` se mantuvo en 1. Como la predicción se
+escribió después de medir, la coincidencia confirma que entiendo por qué el
+código se comporta así, pero no demuestra una predicción previa.
+
+### Clasificación Big O
+
+| Función | Operaciones medidas | Big O | Justificación |
+|---|---|---|---|
+| totalVendidoOps | n | O(n) | Un solo `for...of` que visita cada venta una vez; 100 → 100 y 100.000 → 100.000 |
+| ventaMayorOps | 2n | O(n) | Un solo ciclo con 2 operaciones por vuelta; la constante 2 no cambia el crecimiento |
+| totalPorCiudadOps | 2n | O(n) | Un solo ciclo; consultar el diccionario cuesta tiempo constante (solo 4 claves) |
+| primeraVenta | 1 | O(1) | Un acceso por índice sin ciclo; 100 → 1 y 100.000 → 1 |
+
+### Notas
+- Big O ignora constantes: `ventaMayorOps` hace el doble que `totalVendidoOps`, pero ambas son O(n).
+- Ninguna función es O(n²): no hay un ciclo dentro de otro ciclo sobre las ventas.
+- Se contaron operaciones, no segundos: el resultado no depende del computador ni del azar.
