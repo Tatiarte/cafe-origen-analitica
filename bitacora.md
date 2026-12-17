@@ -174,3 +174,34 @@ Resultado a mano: 985.000 / 11 ≈ 89.545,45. El programa devuelve 89545.4545...
 - `sort` modifica el arreglo sobre el que se llama. En `topProductosPorValor` se ordena el arreglo nuevo que devuelve `Object.entries`, así `ventas` no se toca. Si se ordenara `ventas` directamente se usaría `[...ventas].sort(...)`.
 - Las ciudades se normalizan con `trim().toLowerCase()` y primera letra en mayúscula, así "medellín" y "Medellín" caen en el mismo grupo.
 - Cada versión con métodos se verificó contra su versión con ciclo en `verificar.js` con tres entradas (completo, un elemento, vacío): todos los pares dan OK.
+
+## Minireto 4 - Reporte v0.1 y depuración
+
+> **Aclaración:** el archivo `src/depuracion.js` no hace parte de lo que
+> pide el Minireto 4. Se implementó por decisión propia para reproducir los
+> errores reportados mediante versiones "ingenuas" (con el defecto) y
+> compararlas con las versiones corregidas, manteniendo el código del
+> proyecto ordenado. Las pruebas de cada error citadas abajo salen de ese archivo.
+
+### Error 1: Bogotá aparece dos veces
+
+- **Síntoma:** en el reporte por ciudad, "Bogotá" aparecía en dos filas con totales distintos.
+- **Entrada que lo produce:** un registro con `ciudad: "Bogotá "` (espacio al final) junto a otros con `"Bogotá"`. También ocurre con `"medellín"` (id 5) frente a `"Medellín"`.
+- **Hipótesis:** el diccionario usa el texto de la ciudad tal cual como clave, y para JavaScript `"Bogotá"` y `"Bogotá "` son claves distintas.
+- **Prueba realizada:** en `depuracion.js` imprimí `Object.keys(...)` de la versión ingenua con una venta extra de `"Bogotá "`. Salieron 6 claves, con `"Bogotá"` y `"Bogotá "` separadas.
+- **Causa:** la clave del diccionario no estaba normalizada.
+- **Corrección:** `totalPorCiudad` pasa cada ciudad por `normalizarCiudad` (`trim`, `toLowerCase` y primera letra en mayúscula) antes de usarla como clave. Con la misma entrada ahora salen 4 claves.
+
+### Error 2: ticket promedio da NaN en un día sin ventas
+
+- **Síntoma:** al filtrar un día sin ventas, el ticket promedio mostraba `NaN`.
+- **Entrada que lo produce:** el arreglo vacío que resulta de filtrar `"2026-09-07"`.
+- **Hipótesis:** se divide el total entre el contador de ventas válidas y, sin ventas, ambos valen 0.
+- **Prueba realizada:** en `depuracion.js` imprimí `0 / 0` (da `NaN`) y luego `ticketPromedioIngenuo([])` (también `NaN`).
+- **Causa:** la división 0/0 no se protegía antes de calcular.
+- **Corrección:** `ticketPromedio` tiene `if (validas === 0) return 0;` antes de dividir. `ventasDelDia` la reutiliza, así que un día sin ventas muestra ceros y el mensaje "Sin ventas".
+
+### Comprobación final
+- `node src/reporte.js` se ejecutó sin errores.
+- Se buscó `NaN` y `undefined` en la salida: ninguna coincidencia.
+- La sección de ciudades muestra 4 grupos, sin duplicados.

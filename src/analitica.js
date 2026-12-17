@@ -177,6 +177,26 @@ function topProductosPorValor(ventas, k) {
 }
 
 
+// ==================================================================
+// MINIRETO 4: resumen de un día
+// ==================================================================
+
+// Función pura: no modifica ventas, devuelve un objeto nuevo.
+// Con un día sin ventas devuelve ceros y mayor = null (nunca NaN ni error).
+function ventasDelDia(ventas, fecha) {
+    const buscada = fecha.trim();
+    const delDia = ventas.filter(venta => venta.fecha === buscada);
+    return {
+        fecha: buscada,
+        ventas: delDia.length,
+        unidades: unidadesVendidas(delDia),
+        total: totalVendido(delDia),
+        ticketPromedio: ticketPromedio(delDia),   // ya devuelve 0 si no hay válidas
+        mayor: ventaMayor(delDia)                 // null si no hay ventas
+    };
+}
+
+
 module.exports = {
     valorVenta,
     totalVendido,
@@ -190,5 +210,6 @@ module.exports = {
     ventasPorCiudadM,
     totalPorCiudad,
     unidadesPorProducto,
-    topProductosPorValor
+    topProductosPorValor,
+    ventasDelDia
 };
