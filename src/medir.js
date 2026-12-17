@@ -1,4 +1,5 @@
 // medir.js: cuenta operaciones de cada función con distintos tamaños de n
+// Archivo creado del Mini Reto 5 para contar operaciones
 
 
 const { generarVentas } = require("./generador");

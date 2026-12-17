@@ -14,12 +14,17 @@ node src/explorar.js    # exploración de los datos
 node src/pruebas.js     # pruebas de las funciones con ciclos
 node src/verificar.js   # verifica que ciclo y métodos den el mismo resultado
 node src/depuracion.js  # COMPLEMENTARIO: reproduce los errores reportados
-node src/medir.js       # mide cuántas operaciones hace cada función (Big O) 
+node src/medir.js       # mide cuántas operaciones hace cada función (Big O)
+node src/tiempos.js     # COMPLEMENTARIO: mide el tiempo real de clientesRecurrentes
 ```
-> **Nota:** `src/depuracion.js` no es un entregable del Minireto 4. Es un
-> archivo complementario que se agregó para reproducir los dos errores
-> reportados (ciudad duplicada y NaN en un día sin ventas) con versiones
-> defectuosas de ejemplo, y así mantener `analitica.js` limpio y ordenado.
+> **Nota:** `src/depuracion.js` y `src/tiempos.js` no son entregables
+> exigidos por los minirretos. Son archivos complementarios que se agregaron
+> por decisión propia para mantener el proyecto ordenado:
+> - `depuracion.js` (Minireto 4): reproduce los dos errores reportados
+>   (ciudad duplicada y NaN en un día sin ventas) con versiones defectuosas
+>   de ejemplo.
+> - `tiempos.js` (Minireto 6): verifica `clientesRecurrentes` y mide su
+>   tiempo real con distintos tamaños, separado de `analitica.js`.
 
 ## Preguntas que responde
 
@@ -31,6 +36,7 @@ node src/medir.js       # mide cuántas operaciones hace cada función (Big O)
 - ¿Cuáles son los 3 productos que más dinero generaron?
 - ¿Cómo le fue a un día específico? (y qué muestra un día sin ventas)
 - ¿Cómo crece el trabajo de cada función cuando crecen los datos?
+- ¿Qué clientes compraron más de una vez, y por qué ese reporte se vuelve lento?
 
 ## Estructura del proyecto
 
@@ -45,7 +51,8 @@ cafe-origen-analitica/
 │   ├── depuracion.js   <- complementario (no lo pide el reto)
 │   ├── reporte.js
 │   ├── generador.js
-│   └── medir.js
+│   ├── medir.js
+│   └── tiempos.js      <- complementario (no lo pide el reto)
 ├── bitacora.md
 └── README.md
 ```
@@ -57,3 +64,4 @@ cafe-origen-analitica/
 - Minireto 3: métodos de arreglo, agrupaciones y ranking.
 - Minireto 4: reporte de negocio v0.1 y depuración de errores.
 - Minireto 5: generador de datos y medición de complejidad (Big O).
+- Minireto 6: diagnóstico de complejidad cuadrática.

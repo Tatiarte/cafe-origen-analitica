@@ -259,3 +259,74 @@ código se comporta así, pero no demuestra una predicción previa.
 - Big O ignora constantes: `ventaMayorOps` hace el doble que `totalVendidoOps`, pero ambas son O(n).
 - Ninguna función es O(n²): no hay un ciclo dentro de otro ciclo sobre las ventas.
 - Se contaron operaciones, no segundos: el resultado no depende del computador ni del azar.
+
+## Minireto 6 - Diagnóstico de clientesRecurrentes
+
+> **Aclaración:** el archivo `src/tiempos.js` no hace parte de lo que pide el
+> Minireto 6. Se implementó por decisión propia para verificar la función y
+> medir sus tiempos, manteniendo `analitica.js` ordenado. Las mediciones
+> citadas abajo salen de ese archivo.
+
+### Verificación con los datos del Día 1
+La función devuelve `["C01", "C02", "C03"]`, igual que lo calculado a mano (C01: ids 1, 4, 11; C02: ids 2, 7; C03: ids 3, 9). `tiempos.js` imprime OK.
+
+### Traza con 5 ventas
+Ventas de ejemplo (clientes): C01, C02, C03, C01, C04.
+
+| i | j recorridos | Comparaciones | ¿Coinciden? | Acción |
+|---|---|---|---|---|
+| 0 (C01) | 1, 2, 3, 4 | 4 | Con j=3 (C01) | `includes` sobre `[]` da false, se agrega C01 |
+| 1 (C02) | 2, 3, 4 | 3 | No | nada |
+| 2 (C03) | 3, 4 | 2 | No | nada |
+| 3 (C01) | 4 | 1 | No | nada |
+| 4 (C04) | ninguno | 0 | - | nada |
+| **Total** | | **10** | | resultado `["C01"]` |
+
+**Generalización:** para cada `i` el ciclo interno da `n - 1 - i` vueltas, así
+que el total es (n-1) + (n-2) + ... + 1 = **n(n-1)/2** comparaciones. 
+Con n = 5 da 10; con n = 1.000 da 499.500; con n = 2.000 da 1.999.000 (unas
+4 veces más). Es crecimiento cuadrático: **O(n²)**, porque n(n-1)/2 = n²/2 - n/2
+y Big O conserva solo el término dominante.
+
+### Tiempos medidos
+
+| n | tiempo (ms) | veces vs. anterior |
+|---|---|---|
+| 1.000 | 6,18 | - |
+| 2.000 | 23,43 | x3,79 |
+| 4.000 | 81,60 | x3,48 |
+| 8.000 | 309,15 | x3,79 |
+| 16.000 | 1.099,70 | x3,56 |
+
+El primer tamaño (n = 1.000) es el menos confiable: `console.timeEnd` marcó 12,03 ms y la tabla 6,18 ms, por ruido de medición.
+
+En una segunda corrida los tamaños pequeños variaron mucho (hasta x5,58) por ruido de medición, y n = 16.000 tardó 1.062 ms, consistente con la primera
+corrida (1.100 ms). Los factores de los tamaños grandes (x3,19 y x3,64) siguen cerca del 4 esperado.
+
+### Análisis
+Al duplicar n, el tiempo se multiplica por aproximadamente 3,6 (entre 3,48 y 3,79), cerca del 4 esperado para O(n²): (2n)² / n² = 4. Queda un poco por
+debajo porque a tamaños pequeños posiblemente porque hay costos fijos y ruido de medición, que pesan menos cuando n crece. Con un crecimiento lineal habría dado x2.
+
+### Estimaciones (escritas antes de ejecutar 100.000)
+- n = 100.000: 1.099,7 ms × 39,06 ≈ 43 segundos (menor a 2 minutos, se ejecuta). 
+- n = 1.000.000: 1.099,7 ms × 3.906,25 ≈ 4.296 s ≈ 72 minutos (solo estimado, no se ejecuta).
+
+### Resultado con 100.000
+- Tiempo real: 76,9 segundos (1 min 17 s).
+- Comparación con la estimación (43 s): tardó más, un factor de x69,9 respecto a n = 16.000 en lugar de los x39,06 esperados para O(n²) puro. Posibles
+  causas: a tamaños grandes los datos ya no caben en la memoria caché y cada acceso es más lento, y `includes` trabaja sobre una lista `recurrentes` más
+  larga porque hay más clientes recurrentes distintos. La estimación de n² puro subestima el tiempo real.
+- Estimación corregida para 1.000.000: con el exponente efectivo medido (~2,3) se multiplicaría por ~200 desde los 76,9 s: unas 4 horas. Los 72 minutos de la estimación original deben leerse como un mínimo.
+
+### Costo oculto: `includes`
+`recurrentes.includes(...)` recorre el arreglo `recurrentes` en cada llamada, hasta k comparaciones, donde k es el número de clientes ya guardados. Solo se
+llama cuando los clientes coinciden (por el `&&`). En el peor caso suma del orden de n²/2 operaciones adicionales, así que se agrega al costo de los
+ciclos pero no cambia la clasificación: la función sigue siendo **O(n²)**, con una constante mayor. No es una operación de costo 1.
+
+### Conclusión para la gerente
+El reporte de clientes recurrentes toma cada venta y la compara con todas las que vienen después, una por una, para ver si el cliente se repite. Con pocas
+ventas eso es rápido, pero el trabajo no crece al mismo ritmo que los datos: crece mucho más rápido. Si el historial se duplica, el reporte tarda
+aproximadamente cuatro veces más; si se multiplica por 10, tarda unas cien veces más. Por eso con los datos de prueba funcionaba bien y con el historial
+anual se quedó pensando minutos. Con 100.000 ventas ya tardó más de un minuto, y con un millón tardaría varias horas (como mínimo 72 minutos según la fórmula,
+y las mediciones indican que sería bastante más). No es un problema del computador ni de la memoria: es la forma en que está armado el procedimiento.
+La solución es cambiarlo por uno que revise cada venta una sola vez, y así el tiempo crecerá al mismo ritmo que los datos.
