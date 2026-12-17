@@ -262,6 +262,34 @@ function clientesRecurrentes(ventas) {
 }
 
 
+// ==================================================================
+// MINIRETO 7: complejidad espacial (cadena de métodos vs. una pasada)
+// ==================================================================
+
+// Cadena: map -> filter -> map -> reduce
+// Recorridos: map(n) + filter(n) + map(m) + reduce(m), con m = ventas de la ciudad
+// Arreglos nuevos: 3 (map 1, filter, map 2); el reduce devuelve un número
+function totalCiudadCadena(ventas, ciudad) {
+    const buscada = normalizarCiudad(ciudad);
+    return ventas
+        .map(venta => ({ ...venta, ciudad: normalizarCiudad(venta.ciudad) })) // arreglo 1 (n copias de objetos)
+        .filter(venta => venta.ciudad === buscada)                            // arreglo 2
+        .map(venta => valorVenta(venta))                                      // arreglo 3
+        .reduce((acc, valor) => acc + valor, 0);
+}
+
+// Una pasada: un solo ciclo, solo un número como memoria extra
+function totalCiudadUnaPasada(ventas, ciudad) {
+    const buscada = normalizarCiudad(ciudad);
+    let total = 0;
+    for (const venta of ventas) {
+        if (normalizarCiudad(venta.ciudad) === buscada) {
+            total += valorVenta(venta);
+        }
+    }
+    return total;
+}
+
 module.exports = {
     valorVenta,
     totalVendido,
@@ -281,5 +309,7 @@ module.exports = {
     ventaMayorOps,
     totalPorCiudadOps,
     primeraVenta,
-    clientesRecurrentes
+    clientesRecurrentes,
+    totalCiudadCadena,
+    totalCiudadUnaPasada
 };

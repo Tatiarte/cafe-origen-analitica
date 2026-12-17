@@ -37,6 +37,7 @@ node src/tiempos.js     # COMPLEMENTARIO: mide el tiempo real de clientesRecurre
 - ¿Cómo le fue a un día específico? (y qué muestra un día sin ventas)
 - ¿Cómo crece el trabajo de cada función cuando crecen los datos?
 - ¿Qué clientes compraron más de una vez, y por qué ese reporte se vuelve lento?
+- ¿Cuánta memoria extra usa cada función y cuándo conviene un recorrido único frente a una cadena de métodos?
 
 ## Estructura del proyecto
 
@@ -65,3 +66,4 @@ cafe-origen-analitica/
 - Minireto 4: reporte de negocio v0.1 y depuración de errores.
 - Minireto 5: generador de datos y medición de complejidad (Big O).
 - Minireto 6: diagnóstico de complejidad cuadrática.
+- Minireto 7: complejidad espacial (cadena de métodos vs. una pasada).

@@ -330,3 +330,81 @@ aproximadamente cuatro veces más; si se multiplica por 10, tarda unas cien vece
 anual se quedó pensando minutos. Con 100.000 ventas ya tardó más de un minuto, y con un millón tardaría varias horas (como mínimo 72 minutos según la fórmula,
 y las mediciones indican que sería bastante más). No es un problema del computador ni de la memoria: es la forma en que está armado el procedimiento.
 La solución es cambiarlo por uno que revise cada venta una sola vez, y así el tiempo crecerá al mismo ritmo que los datos.
+
+## Minireto 7 - Complejidad espacial
+
+### Recorridos y arreglos nuevos
+
+Sea n el número de ventas y m las ventas de la ciudad buscada (m ≤ n).
+
+| Versión | Recorridos | Arreglos nuevos | Tiempo | Espacio |
+|---|---|---|---|---|
+| totalCiudadCadena | 4 en el peor caso: map (n) + filter (n) + map (m) + reduce (m) | 3 (map, filter, map); el reduce devuelve un número | O(n) | O(n) |
+| totalCiudadUnaPasada | 1 | 0 | O(n) | O(1) |
+
+Detalle: la primera `map` crea además n objetos nuevos (copias de cada venta),
+así que el arreglo 1 pesa más que un arreglo de números. En el peor caso
+(todas las ventas son de esa ciudad, m = n) son exactamente 4 recorridos de n
+elementos; si pocas ventas coinciden, los dos últimos recorren muy poco.
+
+### Comprobación
+Con `verificar.js`, ambas versiones dieron el mismo valor (OK) con los datos del
+Día 1 (Medellín = 356.000, incluido el "medellín" del id 5), con arreglo vacío y
+con 10.000 ventas generadas en las cuatro ciudades.
+
+### ¿Por qué ambas son O(n) en tiempo si una recorre cuatro veces?
+El trabajo de la cadena es del orden de 4n operaciones y el de una pasada, de
+n. Big O describe cómo crece el trabajo cuando n crece, no cuántas operaciones
+exactas se hacen, y por eso se eliminan las constantes: 4n ≤ 4·n para todo
+n ≥ 1, es decir, hay una constante (4) que multiplicada por n siempre cubre
+el trabajo. Cuando n se multiplica por 10, las dos versiones hacen 10 veces más
+trabajo. Es lo mismo que vimos en el Minireto 5 con `ventaMayorOps` (2n) frente
+a `totalVendidoOps` (n): ambas O(n). La constante sí importa en la práctica (la
+cadena es más lenta y gasta más memoria), pero no cambia la clasificación.
+
+### Complejidad espacial de todas las funciones del motor
+
+| Función | Memoria adicional | Por qué |
+|---|---|---|
+| valorVenta | O(1) | Una multiplicación |
+| normalizarCiudad | O(1) | Un texto corto temporal |
+| totalVendido, unidadesVendidas | O(1) | Un acumulador numérico |
+| ventaMayor | O(1) | Guarda una referencia a una venta existente, no la copia |
+| ticketPromedio | O(1) | Dos números (total y válidas) |
+| ventasPorCiudad | O(1) | Un acumulador numérico |
+| totalVendidoM, unidadesVendidasM | O(1) | `reduce` con acumulador numérico |
+| ventasPorCiudadM | O(n) | `filter` y `map` crean arreglos de hasta n elementos |
+| totalPorCiudad | O(c) | El diccionario tiene una clave por ciudad distinta (c = 4), no una por venta |
+| unidadesPorProducto | O(p) | Una clave por producto distinto (p = 5) |
+| topProductosPorValor | O(p) | Diccionario de p claves + `Object.entries` + `map` de p elementos; `slice` agrega k |
+| ventasDelDia | O(n) | `filter` crea el arreglo `delDia` (hasta n ventas) |
+| clientesRecurrentes | O(n) | `recurrentes` puede llegar a tener un cliente por cada par de ventas, hasta n/2 |
+| totalVendidoOps, ventaMayorOps, primeraVenta | O(1) | Solo el contador y un acumulador |
+| totalPorCiudadOps | O(c) | Diccionario de ciudades distintas |
+| generarVentas | O(n) | Construye el arreglo de n ventas (es su propósito) |
+| totalCiudadCadena | O(n) | 3 arreglos intermedios |
+| totalCiudadUnaPasada | O(1) | Solo un número |
+
+Sobre `totalPorCiudad` y `topProductosPorValor`: su memoria depende de cuántos
+grupos distintos hay (ciudades o productos), no de cuántas ventas hay. Con una
+lista fija de 4 ciudades y 5 productos, el diccionario no crece aunque n llegue
+a 1.000.000, así que en la práctica es constante. En general es O(c) y O(p), y
+en el peor caso (cada venta con una ciudad o producto distinto) llegaría a O(n).
+En `topProductosPorValor`, además, `sort` actúa sobre un arreglo de p elementos
+creado por `Object.entries`, no sobre `ventas`.
+
+### Decisión: qué versión queda en el motor
+Queda **`totalCiudadUnaPasada`**.
+- **Recursos:** el servidor del marketplace tiene memoria limitada. La cadena
+  crea 3 arreglos (y n copias de objetos) por cada consulta de ciudad; con
+  millones de ventas esa memoria extra importa. La una pasada no crea ninguno.
+  En tiempo ambas son O(n), pero la una pasada hace una cuarta parte del
+  recorrido en el peor caso.
+- **Legibilidad:** la cadena se lee como una receta (normaliza, filtra,
+  transforma, suma) y cada paso se puede cambiar por separado. Es su ventaja
+  real. Pero la una pasada es corta, tiene un solo `if` y se entiende igual de
+  bien; aquí la legibilidad no se pierde.
+- **Conclusión:** la cadena sería razonable con pocos datos o en scripts
+  puntuales. Para el motor, que corre en un servidor con memoria limitada, gana
+  la una pasada. Es equivalente a `ventasPorCiudad` (Minireto 2), así que la
+  función ya existía con ciclo; la cadena queda solo como ejemplo documentado.

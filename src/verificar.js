@@ -1,14 +1,25 @@
-// verificar.js: se crea para el Minireto 3 -- demuestra que cada versión con métodos da lo mismo que la versión con ciclo
+// verificar.js
+// Minireto 3: demuestra que cada versión con métodos (map/filter/reduce)
+//             da lo mismo que la versión con ciclo.
+// Minireto 7: se amplió al final para comprobar que totalCiudadCadena y
+//             totalCiudadUnaPasada devuelven el mismo valor.
 
 const ventas = require("./datos");
+const { generarVentas } = require("./generador");
+
 const {
     totalVendido, totalVendidoM,
     unidadesVendidas, unidadesVendidasM,
     ventasPorCiudad, ventasPorCiudadM,
     totalPorCiudad,
     unidadesPorProducto,
-    topProductosPorValor
+    topProductosPorValor,
+    totalCiudadCadena, totalCiudadUnaPasada
 } = require("./analitica");
+
+// ========================================================================
+// ---- Minireto 3: ciclo vs. métodos ----
+// ========================================================================
 
 function comparar(nombre, resultadoCiclo, resultadoMetodo) {
     const estado = resultadoCiclo === resultadoMetodo ? "OK" : "DIFERENTE";
@@ -51,3 +62,16 @@ totalPorCiudad(ventas);
 unidadesPorProducto(ventas);
 const idsDespues = ventas.map(v => v.id).join(",");
 console.log("\nOrden original conservado:", idsAntes === idsDespues ? "OK" : "DIFERENTE");
+
+// ========================================================================
+// ---- Minireto 7: cadena vs. una pasada ----
+// ========================================================================
+console.log("\n--- totalCiudad: cadena vs. una pasada ---");
+comparar("Día 1, Medellín (con 'medellín' sucio)", totalCiudadCadena(ventas, "Medellín"), totalCiudadUnaPasada(ventas, "Medellín"));
+comparar("Día 1, ' MEDELLÍN '", totalCiudadCadena(ventas, " MEDELLÍN "), totalCiudadUnaPasada(ventas, " MEDELLÍN "));
+comparar("Vacío", totalCiudadCadena([], "Medellín"), totalCiudadUnaPasada([], "Medellín"));
+
+const grandes = generarVentas(10000);
+for (const ciudad of ["Medellín", "Bogotá", "Cali", "Pereira"]) {
+    comparar(`n=10000, ${ciudad}`, totalCiudadCadena(grandes, ciudad), totalCiudadUnaPasada(grandes, ciudad));
+}
