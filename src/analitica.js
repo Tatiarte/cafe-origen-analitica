@@ -431,6 +431,83 @@ function primerClienteUnico(ventas) {
     return null;
 }
 
+// ==================================================================
+// MINIRETO 11: ventana deslizante y dos punteros
+// d = número de días, k = tamaño de la ventana, m = productos del catálogo.
+// Resultado de las semanas: { total, inicio }, donde inicio es el NÚMERO
+// de día (1 = primer día), no la posición del arreglo (que empieza en 0).
+// ==================================================================
+
+// Fuerza bruta: para cada día de inicio posible suma sus k días DESDE CERO.
+// Hay d - k + 1 ventanas y cada una suma k días -> O(d·k) en tiempo, O(1) en memoria.
+// Si k es mayor que los días (o k <= 0) no hay ninguna semana -> null
+// Empate: se queda con la primera semana (">" y no ">=").
+function mejorSemanaBruta(dias, k) {
+    if (k <= 0 || k > dias.length) return null;
+    let mejor = null;
+    for (let i = 0; i + k <= dias.length; i++) {
+        let total = 0;
+        for (let j = i; j < i + k; j++) {      // vuelve a sumar los k días
+            total += dias[j];
+        }
+        if (mejor === null || total > mejor.total) {
+            mejor = { total, inicio: i + 1 };
+        }
+    }
+    return mejor;
+}
+
+// Ventana deslizante de tamaño fijo:
+// 1. Suma la primera ventana (días 0 a k-1) una sola vez.
+// 2. Para mover la ventana un día: suma el día que ENTRA y resta el que SALE.
+// Cada día entra una vez y sale una vez -> O(d) en tiempo, O(1) en memoria.
+// Mismos casos borde y misma regla de empate que la fuerza bruta.
+function mejorSemana(dias, k) {
+    if (k <= 0 || k > dias.length) return null;
+    let ventana = 0;
+    for (let i = 0; i < k; i++) {               // primera ventana
+        ventana += dias[i];
+    }
+    let mejor = { total: ventana, inicio: 1 };
+    for (let i = k; i < dias.length; i++) {
+        ventana += dias[i] - dias[i - k];       // entra dias[i], sale dias[i - k]
+        if (ventana > mejor.total) {
+            mejor = { total: ventana, inicio: i - k + 2 };   // la ventana empieza en la posición i - k + 1
+        }
+    }
+    return mejor;
+}
+
+// Dos punteros: los dos productos cuya suma es la MAYOR posible sin superar
+// el presupuesto. "precios" es el catálogo: objetos { producto, precio }.
+// 1. Ordena una COPIA de menor a mayor precio ([...precios], así no se toca el catálogo).
+// 2. izq empieza en el más barato y der en el más caro.
+//    - Si la suma se pasa del presupuesto, el caro no sirve con ningún otro
+//      más barato que el actual -> der-- (se baja la suma).
+//    - Si la suma cabe, se guarda si es la mejor y se intenta subirla -> izq++.
+//    - Si la suma es exactamente el presupuesto, no se puede mejorar: termina.
+// Ordenar cuesta O(m log m) y los punteros O(m) -> total O(m log m). Memoria O(m) por la copia.
+// Sin ningún par que quepa (o menos de 2 productos) -> null
+function parMasCercano(precios, presupuesto) {
+    const ordenados = [...precios].sort((a, b) => a.precio - b.precio);   // sort numérico
+    let izq = 0;
+    let der = ordenados.length - 1;
+    let mejor = null;
+    while (izq < der) {
+        const suma = ordenados[izq].precio + ordenados[der].precio;
+        if (suma > presupuesto) {
+            der--;
+        } else {
+            if (mejor === null || suma > mejor.suma) {
+                mejor = { productos: [ordenados[izq], ordenados[der]], suma };
+            }
+            if (suma === presupuesto) break;
+            izq++;
+        }
+    }
+    return mejor;
+}
+
 module.exports = {
     valorVenta,
     totalVendido,
@@ -459,5 +536,8 @@ module.exports = {
     comboRegaloFuerzaBruta,     // Minireto 10
     comboRegalo,                // Minireto 10
     productoEstrellaPorCiudad,  // Minireto 10
-    primerClienteUnico          // Minireto 10
+    primerClienteUnico,         // Minireto 10
+    mejorSemanaBruta,           // Minireto 11
+    mejorSemana,                // Minireto 11
+    parMasCercano               // Minireto 11
 };

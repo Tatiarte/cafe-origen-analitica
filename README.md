@@ -19,6 +19,7 @@ node src/tiempos.js     # COMPLEMENTARIO: mide el tiempo real de clientesRecurre
 node src/rendimiento.js # COMPLEMENTARIO: mide el tiempo de cada función con n = 10.000
 node src/recurrentes.js # verifica y mide las 3 versiones de clientes recurrentes (original, Set y Map)
 node src/campana.js     # campaña de fin de año: combo regalo, producto estrella y primer cliente único
+node src/ventanas.js    # mejor semana (ventana deslizante) y par más cercano al presupuesto (dos punteros)
 ```
 > **Nota:** `src/depuracion.js`, `src/tiempos.js` y `src/rendimiento.js` no son entregables
 > exigidos por los minirretos. Son archivos complementarios que se agregaron
@@ -50,6 +51,8 @@ node src/campana.js     # campaña de fin de año: combo regalo, producto estrel
 - ¿Qué dos productos distintos suman exactamente el valor de una tarjeta regalo ($87.000)?
 - ¿Cuál es el producto estrella (el que más veces aparece) de cada ciudad?
 - ¿Cuál fue el primer cliente que compró una sola vez, para enviarle un cupón de regreso?
+- ¿Cuál fue la mejor semana de ventas (siete días consecutivos con mayor total) del mes?
+- ¿Qué dos productos suman lo más cerca posible del presupuesto de un cliente corporativo, sin superarlo?
 
 ## Estructura del proyecto
 
@@ -58,6 +61,7 @@ cafe-origen-analitica/
 ├── src/
 │   ├── datos.js
 │   ├── catalogo.js
+│   ├── ventasDiarias.js
 │   ├── analitica.js
 │   ├── explorar.js
 │   ├── pruebas.js
@@ -70,6 +74,7 @@ cafe-origen-analitica/
 │   ├── rendimiento.js  <- complementario (no lo pide el reto)
 │   ├── recurrentes.js
 │   ├── campana.js
+│   ├── ventanas.js
 │   └── learning.js     <- práctica personal
 ├── bitacora.md
 ├── RENDIMIENTO.md
@@ -88,3 +93,4 @@ cafe-origen-analitica/
 - Minireto 8: documento de rendimiento `RENDIMIENTO.md` (v0.2).
 - Minireto 9: clientes recurrentes optimizados con Set y Map, de O(n²) a O(n).
 - Minireto 10: campaña de fin de año con Map (búsqueda del complemento y conteo de frecuencias).
+- Minireto 11: mejor semana con ventana deslizante y par más cercano al presupuesto con dos punteros.

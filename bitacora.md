@@ -757,3 +757,145 @@ con el generador: `productoEstrellaPorCiudad` tardó 2,1 ms con 10.000 ventas
 y 14,9 ms con 100.000; `primerClienteUnico` 1,2 ms y 9,5 ms. Al multiplicar
 n por 10, el tiempo se multiplicó por unas 7 a 8 (cerca de 10, con el ruido de
 los tiempos pequeños), no por 100.
+
+## Minireto 11 - Ventana deslizante y dos punteros
+
+Notación: d = número de días, k = tamaño de la ventana (7 para una semana),
+m = productos del catálogo (8). Los totales diarios de septiembre están en
+`src/ventasDiarias.js`, en miles de pesos. La posición 0 es el 1 de
+septiembre, por eso las funciones devuelven `inicio` como **número de día**
+(posición + 1).
+
+### mejorSemanaBruta (fuerza bruta)
+Para cada día de inicio posible suma sus k días **desde cero**. Hay d - k + 1
+ventanas y cada una suma k días: **O(d·k)** en tiempo y O(1) en memoria. Con
+k fijo en 7 es O(7d) = O(d), pero si k crece (por ejemplo, el mejor mes o el
+mejor trimestre), el trabajo crece con d·k.
+
+### mejorSemana (ventana deslizante)
+1. Suma la primera ventana (días 1 a 7) una sola vez.
+2. Para mover la ventana un día no vuelve a sumar todo: **suma el día que
+   entra y resta el día que sale**.
+
+Cada día entra a la ventana una vez y sale una vez: **O(d)** en tiempo, sin
+importar k, y O(1) en memoria (solo el total de la ventana y el mejor).
+
+**Empate:** si dos semanas tienen el mismo total, se queda con la primera
+(`>` y no `>=`), igual en las dos versiones.
+
+### Las tres primeras posiciones de la ventana
+
+```
+Día:     1    2    3    4    5    6    7    8    9   10
+Venta: 320  410  280  390  510  620  700  300  290  450
+
+Ventana 1 (días 1 a 7):
+       [320  410  280  390  510  620  700] 300  290
+       total = 3.230 (se suma completa una sola vez)
+
+Ventana 2 (días 2 a 8):
+  320  [410  280  390  510  620  700  300] 290
+   sale 320, entra 300
+       total = 3.230 - 320 + 300 = 3.210
+
+Ventana 3 (días 3 a 9):
+  320  410  [280  390  510  620  700  300  290]
+        sale 410, entra 290
+       total = 3.210 - 410 + 290 = 3.090
+```
+
+Con la fuerza bruta, la ventana 3 se habría calculado sumando los 7 días otra
+vez: 280 + 390 + 510 + 620 + 700 + 300 + 290 = 3.090. El resultado es el mismo
+con 2 operaciones en vez de 7.
+
+### Mejor semana de septiembre
+**Del 24 al 30 de septiembre, con un total de 3.670 (es decir, $3.670.000).**
+Las dos versiones devuelven `{ total: 3670, inicio: 24 }`. Los totales de las
+semanas crecen casi siempre a lo largo del mes: la semana del 23 al 29 quedó
+muy cerca, con 3.660.
+
+### Casos borde
+| Entrada | Resultado | Por qué |
+|---|---|---|
+| k = 31 (más que los 30 días) | `null` en las dos versiones | No cabe ninguna semana |
+| k = 30 (todo el mes) | `{ total: 14460, inicio: 1 }` | Una sola ventana |
+| Sin días (`[]`) | `null` | No hay datos |
+
+### Comprobación con 100.000 días generados al azar
+Se agregó `generarDias(n)` en `generador.js` (totales entre 200 y 800, como en
+septiembre). `src/ventanas.js` compara las dos versiones y las mide con
+`console.time`:
+
+| k | Fuerza bruta (ms) | Deslizante (ms) | ¿Mismo resultado? |
+|---|---|---|---|
+| 7 | 0,92 | 1,04 | OK |
+| 30 | 3,16 | 0,21 | OK |
+| 1.000 | 90,12 | 0,16 | OK |
+
+- Con k = 7 tardan casi lo mismo: la fuerza bruta es O(7d), y con k tan
+  pequeño la diferencia se pierde en el ruido de la medición.
+- Al subir k se ve la diferencia: la fuerza bruta crece con k (de 0,92 a 90 ms)
+  y la ventana deslizante no (siempre menos de 1,1 ms), porque solo depende de
+  d.
+
+### parMasCercano (dos punteros)
+Busca los dos productos cuya suma sea la mayor posible **sin superar** el
+presupuesto.
+1. Ordena una **copia** del catálogo de menor a mayor precio
+   (`[...precios].sort((a, b) => a.precio - b.precio)`, sort numérico; sin la
+   función de comparación `sort` ordenaría como texto). El catálogo original no
+   cambia.
+2. `izq` empieza en el más barato y `der` en el más caro.
+   - **Si la suma se pasa:** `der` es demasiado caro incluso con el producto
+     más barato que queda, así que no sirve con ningún otro: se descarta y
+     `der--` (baja la suma).
+   - **Si la suma cabe:** se guarda si es la mejor. Para `izq`, ese `der` ya es
+     el producto más caro que cabe con él, así que `izq` no puede dar una suma
+     mejor: se descarta y `izq++` (intenta subir la suma).
+   - **Si la suma es exactamente el presupuesto:** no se puede mejorar, termina.
+3. Termina cuando los punteros se cruzan. Si nunca cupo un par, devuelve
+   `null`.
+
+La función solo guarda sumas que cumplen `suma <= presupuesto`, así que
+**nunca supera el presupuesto**.
+
+### Traza de los punteros con presupuesto 100.000
+Catálogo ordenado (en miles): 0 Filtros 18 · 1 Nariño 26 · 2 Taza 35 ·
+3 Huila 500 g 42 · 4 Sierra 45 · 5 Huila 1 kg 79 · 6 Prensa 95 · 7 Molino 120
+
+| Paso | izq | der | Suma | ¿Cabe en 100? | Mejor | Movimiento y por qué |
+|---|---|---|---|---|---|---|
+| 1 | 0 Filtros (18) | 7 Molino (120) | 138 | no | - | `der--`: Molino se pasa aun con el más barato |
+| 2 | 0 Filtros (18) | 6 Prensa (95) | 113 | no | - | `der--`: Prensa se pasa aun con el más barato |
+| 3 | 0 Filtros (18) | 5 Huila 1 kg (79) | 97 | sí | **97** | `izq++`: Filtros ya tiene su mejor pareja; hay que probar un producto más caro |
+| 4 | 1 Nariño (26) | 5 Huila 1 kg (79) | 105 | no | 97 | `der--`: Huila 1 kg se pasa con Nariño y con todos los que siguen |
+| 5 | 1 Nariño (26) | 4 Sierra (45) | 71 | sí | 97 | `izq++`: 71 no mejora 97; Nariño ya tiene su mejor pareja |
+| 6 | 2 Taza (35) | 4 Sierra (45) | 80 | sí | 97 | `izq++`: 80 no mejora 97 |
+| 7 | 3 Huila 500 g (42) | 4 Sierra (45) | 87 | sí | 97 | `izq++`: 87 no mejora 97 |
+| 8 | 4 | 4 | - | - | 97 | Los punteros se cruzan: termina |
+
+Resultado: **Filtros de papel x100 + Origen Huila 1 kg = $97.000**, que no
+supera los $100.000. Con 8 productos hizo 7 sumas; la fuerza bruta habría
+probado los 28 pares.
+
+### Pruebas de parMasCercano
+Cada resultado se comparó en `ventanas.js` con una verificación que prueba
+todos los pares:
+
+| Presupuesto | Resultado | Suma | Verificación |
+|---|---|---|---|
+| 100.000 | Filtros de papel x100 + Origen Huila 1 kg | 97.000 | OK |
+| 140.000 | Origen Sierra 500 g + Prensa francesa | 140.000 (exacto) | OK |
+| 40.000 (sin solución) | `null` | - | OK: los dos más baratos suman 44.000 |
+
+### Clasificación de complejidad
+
+| Función | Tiempo | Memoria | Justificación |
+|---|---|---|---|
+| mejorSemanaBruta | O(d·k) | O(1) | d - k + 1 ventanas y cada una suma k días desde cero |
+| mejorSemana | **O(d)** | O(1) | La primera ventana suma k días y luego hay d - k movimientos de 2 operaciones (entra y sale): k + 2(d - k) ≤ 2d. Se eliminan las constantes: O(d), sin importar k |
+| parMasCercano | **O(m log m)** | O(m) | Ordenar la copia cuesta O(m log m). Los dos punteros hacen como mucho m - 1 pasos, porque en cada paso uno de los dos se mueve hacia el otro: O(m). O(m log m) + O(m) = O(m log m): domina el ordenamiento. La copia ocupa O(m) |
+
+Si el catálogo ya viniera ordenado por precio, `parMasCercano` sería O(m).
+Con 8 productos el ordenamiento no se nota, pero con un catálogo grande es la
+parte que más pesa.

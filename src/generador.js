@@ -37,4 +37,14 @@ function generarVentas(n) {
     return ventas;
 }
 
-module.exports = { generarVentas };
+// Minireto 11: genera n totales diarios al azar (en miles de pesos),
+// en el mismo rango que los de septiembre (entre 200 y 800)
+function generarDias(n) {
+    const dias = [];
+    for (let i = 0; i < n; i++) {
+        dias.push(enteroAleatorio(200, 800));
+    }
+    return dias;
+}
+
+module.exports = { generarVentas, generarDias };
