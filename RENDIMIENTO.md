@@ -132,3 +132,34 @@ el número de clientes distintos. Se comprobaría con las mismas mediciones
 se encuentra su primera repetición, y el diccionario los entrega en orden de
 primera aparición. Habría que decidir si el orden importa y verificar con los
 12 datos del Día 1 (C01, C02, C03).
+
+## Minireto 12 · Comparación de v0.1 y v1.0
+
+Medición en la Mac, Node.js v26.12.0. Ejecuté `node src/reporte.js --comparar`: una pasada de calentamiento y mediana de siete repeticiones por versión, alternando el orden. En cada tamaño se usó el mismo lote para ambas versiones. Se cronometró el cálculo y el formato del reporte completo de cada versión, sin generar las ventas ni escribir a consola durante la medición.
+
+| Ventas generadas | v0.1 (5 secciones) | v1.0 (10 secciones) |
+|---:|---:|---:|
+| 10.000 | 1,95 ms | 4,31 ms |
+| 100.000 | 18,47 ms | 39,76 ms |
+
+La v0.1 reproduce las cinco secciones de la copia anterior. No incluye clientes recurrentes ni las otras cuatro secciones nuevas, por lo que estos tiempos no son una aceleración a igualdad de trabajo. La v1.0 calculó y mostró las diez secciones con 100.000 ventas en **0,16 s** de tiempo real en una ejecución con `/usr/bin/time -p`, incluyendo el arranque de Node y la generación de los datos. La selección de clientes recurrentes del reporte usa Map y no llama a la versión cuadrática.
+
+### Complejidad de las funciones agregadas desde el Minireto 9
+
+`n`: ventas; `u`: clientes distintos; `b`: pares ciudad-producto presentes; `m`: productos del catálogo; `d`: días; `w`: ancho de la ventana; `c`: ciudades; `p`: productos vendidos. Operaciones de Map y Set a costo promedio.
+
+| Función | Tiempo | Espacio adicional | Uso |
+|---|---|---|---|
+| clientesRecurrentesSet | O(n) | O(u) | Alternativa de verificación |
+| comprasPorCliente | O(n) | O(u) | Agrupar compras con Map |
+| clientesRecurrentesMap | O(n) | O(u) | Sección de recurrentes |
+| comboRegaloFuerzaBruta | O(m²) | O(1) | Referencia, no se usa en el reporte |
+| comboRegalo | O(m) | O(m) | Buscar el complemento de cada precio |
+| productoEstrellaPorCiudad | O(n) | O(b) | Contar registros por ciudad y producto |
+| primerClienteUnico | O(n) | O(u) | Contar y recorrer en orden de llegada |
+| generarDias | O(d) | O(d) | Datos generados para pruebas |
+| mejorSemanaBruta | O(d · w) | O(1) | Referencia, no se usa en el reporte |
+| mejorSemana | O(d) | O(1) | Sumar siete días con ventana deslizante |
+| parMasCercano | O(m log m) | O(m) | Demostración de dos punteros, fuera del reporte |
+| totalesDeSeptiembre | O(n + d) | O(d) | Acumular las ventas generadas en 30 días |
+| construirReporte (v1.0) | O(n + c log c + p log p + m + d) | O(n + b + m + d) | Integra las diez secciones; solo ordena ciudades y productos |
