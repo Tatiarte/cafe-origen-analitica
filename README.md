@@ -18,6 +18,7 @@ node src/medir.js       # mide cuántas operaciones hace cada función (Big O)
 node src/tiempos.js     # COMPLEMENTARIO: mide el tiempo real de clientesRecurrentes
 node src/rendimiento.js # COMPLEMENTARIO: mide el tiempo de cada función con n = 10.000
 node src/recurrentes.js # verifica y mide las 3 versiones de clientes recurrentes (original, Set y Map)
+node src/campana.js     # campaña de fin de año: combo regalo, producto estrella y primer cliente único
 ```
 > **Nota:** `src/depuracion.js`, `src/tiempos.js` y `src/rendimiento.js` no son entregables
 > exigidos por los minirretos. Son archivos complementarios que se agregaron
@@ -46,6 +47,9 @@ node src/recurrentes.js # verifica y mide las 3 versiones de clientes recurrente
 - ¿Qué clientes compraron más de una vez, y por qué ese reporte se vuelve lento?
 - ¿Cuántas compras hizo cada cliente, y cómo obtener los recurrentes en milisegundos con 100.000 ventas?
 - ¿Cuánta memoria extra usa cada función y cuándo conviene un recorrido único frente a una cadena de métodos?
+- ¿Qué dos productos distintos suman exactamente el valor de una tarjeta regalo ($87.000)?
+- ¿Cuál es el producto estrella (el que más veces aparece) de cada ciudad?
+- ¿Cuál fue el primer cliente que compró una sola vez, para enviarle un cupón de regreso?
 
 ## Estructura del proyecto
 
@@ -53,6 +57,7 @@ node src/recurrentes.js # verifica y mide las 3 versiones de clientes recurrente
 cafe-origen-analitica/
 ├── src/
 │   ├── datos.js
+│   ├── catalogo.js
 │   ├── analitica.js
 │   ├── explorar.js
 │   ├── pruebas.js
@@ -64,6 +69,7 @@ cafe-origen-analitica/
 │   ├── tiempos.js      <- complementario (no lo pide el reto)
 │   ├── rendimiento.js  <- complementario (no lo pide el reto)
 │   ├── recurrentes.js
+│   ├── campana.js
 │   └── learning.js     <- práctica personal
 ├── bitacora.md
 ├── RENDIMIENTO.md
@@ -81,3 +87,4 @@ cafe-origen-analitica/
 - Minireto 7: complejidad espacial (cadena de métodos vs. una pasada).
 - Minireto 8: documento de rendimiento `RENDIMIENTO.md` (v0.2).
 - Minireto 9: clientes recurrentes optimizados con Set y Map, de O(n²) a O(n).
+- Minireto 10: campaña de fin de año con Map (búsqueda del complemento y conteo de frecuencias).

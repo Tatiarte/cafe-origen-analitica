@@ -652,3 +652,108 @@ ser distinto. Los clientes son los mismos, por eso se compara ordenado.
 - **Conclusión:** se gasta un poco más de memoria (proporcional a los clientes)
   a cambio de pasar de minutos a milisegundos. Con el límite del marketplace
   (1 s) el intercambio vale la pena.
+
+## Minireto 10 - Campaña de fin de año (complementos y frecuencias)
+
+Notación: m = productos del catálogo (8), n = ventas, k = clientes distintos,
+c = ciudades, p = productos distintos.
+
+### Catálogo
+Se creó `src/catalogo.js` con los 8 productos como arreglo de objetos
+`{ producto, precio }`, igual que `ventas` en `datos.js`.
+
+### comboRegalo: fuerza bruta
+`comboRegaloFuerzaBruta(catalogo, valor)` prueba todos los pares (i, j) con
+j > i. Con j > i no se repite un par ni se usa el mismo producto dos veces.
+- Pares probados: m(m-1)/2. Con 8 productos son 28 pares.
+- **Tiempo O(m²)** (ciclos anidados, igual que `clientesRecurrentes`) y
+  **memoria O(1)**.
+
+### comboRegalo: versión optimizada (búsqueda del complemento)
+`comboRegalo(catalogo, valor)` recorre el catálogo **una sola vez** con un Map
+`vistos` (precio -> producto). Para cada producto calcula el complemento
+(valor - precio) y pregunta si ya apareció. Si sí, devuelve los dos productos;
+si no, guarda el producto actual y sigue. Si termina el recorrido, devuelve
+`null`.
+
+Se pregunta **antes** de guardar el producto actual: así un producto nunca se
+empareja consigo mismo (con 84.000 = 2 × 42.000 devuelve `null` y no "Huila
+500 g + Huila 500 g").
+
+### Traza de comboRegalo con 87.000
+
+| Vuelta | Producto | Precio | Complemento (87.000 - precio) | ¿Está en `vistos`? | `vistos` después |
+|---|---|---|---|---|---|
+| 1 | Origen Nariño 250 g | 26.000 | 61.000 | no | {26.000} |
+| 2 | Origen Huila 500 g | 42.000 | 45.000 | no | {26.000, 42.000} |
+| 3 | Origen Sierra 500 g | 45.000 | 42.000 | **sí** | se detiene |
+
+Resultado: **Origen Huila 500 g + Origen Sierra 500 g** (42.000 + 45.000 =
+87.000). Solo hizo 3 vueltas; la fuerza bruta necesitó revisar 8 pares
+(los 7 de Nariño y luego Huila con Sierra).
+
+### Pruebas de comboRegalo (`src/campana.js`)
+
+| Valor | Fuerza bruta | Optimizada | ¿Iguales? |
+|---|---|---|---|
+| 87.000 | Origen Huila 500 g + Origen Sierra 500 g | igual | OK |
+| 61.000 | Origen Nariño 250 g + Taza de cerámica | igual | OK |
+| 50.000 (sin combinación) | null | null | OK |
+| 84.000 (un mismo producto dos veces) | null | null | OK |
+| catálogo vacío | - | null | - |
+
+### productoEstrellaPorCiudad
+Patrón de **conteo de frecuencias**: un Map por ciudad (`ciudad -> Map de
+producto -> veces`). Se cuentan los **registros** de venta (cuántas veces
+aparece el producto), no las unidades, porque el enunciado pide "el que más
+veces aparece". Las ciudades se normalizan con `normalizarCiudad`, así
+"medellín" cuenta como Medellín.
+
+**Regla de desempate:** si dos o más productos tienen las mismas apariciones,
+gana el que apareció **primero** en las ventas de esa ciudad. Funciona porque
+el Map conserva el orden en que se agregan las claves y el máximo solo se
+reemplaza con `>` (no con `>=`).
+
+Con los datos del Día 1:
+
+| Ciudad | Producto estrella | Veces | Nota |
+|---|---|---|---|
+| Medellín | Origen Huila 500 g | 2 | Incluye la venta de "medellín" (id 5, Sierra) en el conteo |
+| Bogotá | Origen Nariño 250 g | 3 | |
+| Cali | Prensa francesa | 1 | **Empate** de 3 productos con 1 vez; gana Prensa francesa (id 3, la primera de Cali) |
+| Pereira | Origen Huila 500 g | 1 | Única venta |
+
+La venta 8 (cantidad 0) se cuenta como aparición. Si se excluyera, Cali
+seguiría con Prensa francesa, así que no cambia el resultado. Con arreglo
+vacío devuelve `{}`.
+
+### primerClienteUnico
+Dos recorridos y un Map:
+1. **Recorrido 1:** cuenta las compras de cada cliente. Se reutiliza
+   `comprasPorCliente` del Minireto 9.
+2. **Recorrido 2:** recorre las ventas **en orden** y devuelve el primer
+   cliente con 1 compra.
+
+Con el Día 1: C01 (3 compras), C02 (2), C03 (2), C01 otra vez, y en la venta 5
+aparece **C04**, que tiene 1 compra -> devuelve **C04**. OK.
+
+Casos borde: arreglo vacío -> `null`; todos los clientes repiten -> `null`.
+
+No se puede hacer en un solo recorrido: al ver a C04 en la venta 5 todavía no se
+sabe si volverá a comprar más adelante. Por eso primero se cuenta todo.
+
+### Clasificación de complejidad
+
+| Función | Tiempo | Memoria | Justificación |
+|---|---|---|---|
+| comboRegaloFuerzaBruta | O(m²) | O(1) | Ciclos anidados: m(m-1)/2 pares |
+| comboRegalo | **O(m)** | O(m) | Un solo recorrido; `has`, `get` y `set` del Map cuestan O(1); el Map guarda hasta m precios |
+| productoEstrellaPorCiudad | **O(n)** | O(c·p) | Un recorrido de las ventas con operaciones O(1) del Map, más un recorrido de los conteos (como mucho n entradas): O(2n) = O(n) |
+| primerClienteUnico | **O(n)** | O(k) | Dos recorridos de n: O(2n) = O(n); el Map guarda un conteo por cliente distinto |
+
+Las tres funciones pedidas son lineales en el tamaño de su entrada (el
+catálogo en `comboRegalo`, las ventas en las otras dos). Comprobación rápida
+con el generador: `productoEstrellaPorCiudad` tardó 2,1 ms con 10.000 ventas
+y 14,9 ms con 100.000; `primerClienteUnico` 1,2 ms y 9,5 ms. Al multiplicar
+n por 10, el tiempo se multiplicó por unas 7 a 8 (cerca de 10, con el ruido de
+los tiempos pequeños), no por 100.

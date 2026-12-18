@@ -343,6 +343,94 @@ function clientesRecurrentesMap(ventas) {
     return recurrentes;
 }
 
+// ==================================================================
+// MINIRETO 10: campaña de fin de año
+// Map como diccionario de complementos y de frecuencias.
+// m = productos del catálogo, n = ventas.
+// ==================================================================
+
+// Fuerza bruta: prueba TODOS los pares (i, j) con j > i, así no se repite
+// un par ni se usa el mismo producto dos veces.
+// Pares probados: m(m-1)/2 -> O(m²) en tiempo, O(1) en memoria.
+// Sin combinación o catálogo vacío -> null
+function comboRegaloFuerzaBruta(catalogo, valor) {
+    for (let i = 0; i < catalogo.length; i++) {
+        for (let j = i + 1; j < catalogo.length; j++) {
+            if (catalogo[i].precio + catalogo[j].precio === valor) {
+                return [catalogo[i], catalogo[j]];
+            }
+        }
+    }
+    return null;
+}
+
+// Versión optimizada: patrón de búsqueda del complemento.
+// vistos: Map de precio -> producto de los que ya pasaron.
+// Para cada producto se pregunta si ya apareció su complemento (valor - precio).
+// Se pregunta ANTES de guardar el producto actual, así nunca se empareja
+// consigo mismo (por ejemplo 84.000 no da Huila 500 g + Huila 500 g).
+// Un solo recorrido y has/get/set en O(1) -> O(m) en tiempo, O(m) en memoria.
+// Sin combinación o catálogo vacío -> null
+function comboRegalo(catalogo, valor) {
+    const vistos = new Map();
+    for (const item of catalogo) {
+        const complemento = valor - item.precio;
+        if (vistos.has(complemento)) {
+            return [vistos.get(complemento), item];   // el que ya estaba + el actual
+        }
+        vistos.set(item.precio, item);
+    }
+    return null;
+}
+
+// Producto estrella de cada ciudad: patrón de conteo de frecuencias.
+// porCiudad: Map de ciudad -> (Map de producto -> veces que aparece).
+// Se cuenta cada REGISTRO de venta (apariciones), no las unidades.
+// Regla de desempate: si dos productos tienen las mismas apariciones, gana el
+// que apareció PRIMERO en las ventas de esa ciudad (el Map conserva el orden
+// en que se agregan las claves y solo se reemplaza con ">", no con ">=").
+// Tiempo: un recorrido de las ventas (n) + uno de los conteos (como mucho n) -> O(n).
+// Memoria: O(c·p), c = ciudades y p = productos distintos.
+// Arreglo vacío -> {}
+function productoEstrellaPorCiudad(ventas) {
+    const porCiudad = new Map();
+    for (const venta of ventas) {
+        const ciudad = normalizarCiudad(venta.ciudad);          // "medellín" cuenta como Medellín
+        if (!porCiudad.has(ciudad)) {
+            porCiudad.set(ciudad, new Map());
+        }
+        const conteo = porCiudad.get(ciudad);
+        conteo.set(venta.producto, (conteo.get(venta.producto) || 0) + 1);
+    }
+
+    const estrellas = {};
+    for (const [ciudad, conteo] of porCiudad) {
+        let estrella = null;
+        for (const [producto, veces] of conteo) {
+            if (estrella === null || veces > estrella.veces) {  // ">" para respetar el desempate
+                estrella = { producto, veces };
+            }
+        }
+        estrellas[ciudad] = estrella;
+    }
+    return estrellas;
+}
+
+// Primer cliente que compró una sola vez, en el orden de las ventas.
+// Recorrido 1: cuenta las compras de cada cliente (reutiliza comprasPorCliente del Minireto 9).
+// Recorrido 2: recorre las ventas EN ORDEN y devuelve el primero con 1 compra.
+// Dos recorridos de n -> O(2n) = O(n) en tiempo; O(k) en memoria (k = clientes distintos).
+// Arreglo vacío o todos repiten -> null
+function primerClienteUnico(ventas) {
+    const compras = comprasPorCliente(ventas);
+    for (const venta of ventas) {
+        if (compras.get(venta.cliente) === 1) {
+            return venta.cliente;
+        }
+    }
+    return null;
+}
+
 module.exports = {
     valorVenta,
     totalVendido,
@@ -367,5 +455,9 @@ module.exports = {
     totalCiudadUnaPasada,
     clientesRecurrentesSet,     // Minireto 9
     comprasPorCliente,          // Minireto 9
-    clientesRecurrentesMap      // Minireto 9
+    clientesRecurrentesMap,     // Minireto 9
+    comboRegaloFuerzaBruta,     // Minireto 10
+    comboRegalo,                // Minireto 10
+    productoEstrellaPorCiudad,  // Minireto 10
+    primerClienteUnico          // Minireto 10
 };
