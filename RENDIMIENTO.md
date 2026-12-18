@@ -38,7 +38,7 @@ optimizador de Node y el ruido del computador.
 | topProductosPorValor | los k productos que más dinero generaron | O(n + p log p) | O(p) | `reduce` sobre n; `sort` solo sobre los p productos (no sobre `ventas`) | 0,496 ms |
 | ventasDelDia | resumen de un día | O(n) | O(n) | `filter` crea `delDia` (hasta n ventas) y luego se recorre un número constante de veces | 0,127 ms |
 | clientesRecurrentes | clientes que compraron más de una vez | **O(n²)** | O(n) | Ciclos anidados: n(n-1)/2 comparaciones; `includes` recorre `recurrentes` (costo oculto, no cambia el orden); `recurrentes` puede crecer hasta n/2 | 422,134 ms (n = 8.000: 292 ms; n = 16.000: 1.062 ms; n = 100.000: 76,9 s) |
-| totalCiudadCadena | total de una ciudad con map/filter/map/reduce | O(n) | O(n) | 4 recorridos en el peor caso; 3 arreglos nuevos y n copias de objetos | 1,367 ms |
+| totalCiudadCadena | total de una ciudad con map/filter/map/reduce | O(n) | O(n) | 4 recorridos en el peor caso; 3 arreglos nuevos y n copias de objetos (comprobado en el código: el primer `map` devuelve `{ ...venta, ciudad }`, un objeto nuevo por venta) | 1,367 ms |
 | totalCiudadUnaPasada | igual, con un solo ciclo | O(n) | O(1) | 1 recorrido; solo un número como memoria | 0,624 ms |
 | totalVendidoOps / ventaMayorOps / primeraVenta | versiones instrumentadas (cuentan operaciones) | O(n) / O(n) / O(1) | O(1) | Un ciclo con contador; `primeraVenta` es un acceso por índice | 10.000 / 20.000 / 1 ops |
 | totalPorCiudadOps | instrumentada de totalPorCiudad | O(n) | O(c) | Un ciclo; consulta al diccionario de tiempo constante | 20.000 ops |
@@ -66,18 +66,20 @@ datos se multiplican por 100:
 | totalPorCiudad | 1,429 ms | ≈ 143 ms | × 100 |
 | topProductosPorValor | 0,496 ms | ≈ 50 ms | × 100 (p es fijo) |
 | ventasDelDia | 0,127 ms | ≈ 13 ms | × 100 |
-| **clientesRecurrentes** | 422 ms | **entre 2,1 y 4,3 horas** | ver abajo |
+| **clientesRecurrentes** | 422 ms | **≈ 2,1 h (escenario cuadrático) o ≈ 4,3 h (escenario medido)** | ver abajo |
 
 **Cálculo de clientesRecurrentes:**
 - Desde n = 10.000 con cuadrático puro: 422 ms × 100² = 4.221.000 ms ≈ 70
   minutos. Es una cota inferior poco confiable: de 10.000 a 100.000 el tiempo
   pasó de 422 ms a 76.900 ms (x182, no x100), así que el crecimiento real es
   mayor que n².
-- Por eso se usa la medición más grande (n = 100.000, 76,9 s):
-  - Cuadrático puro: 76,9 s × (1.000.000 / 100.000)² = 7.690 s ≈ **2,1 horas**
-    (mínimo).
-  - Con el exponente efectivo medido (log(182) / log(10) ≈ 2,26, redondeado a
-    2,3): 76,9 s × 10^2,3 ≈ 15.400 s ≈ **4,3 horas**.
+- Por eso se usa la medición más grande (n = 100.000, 76,9 s) y se plantean
+  **dos escenarios** distintos (no un intervalo garantizado):
+  - **Escenario cuadrático:** 76,9 s × (1.000.000 / 100.000)² = 7.690 s ≈
+    **2,1 horas**, si de aquí en adelante el crecimiento fuera n² puro.
+  - **Escenario medido:** con el exponente efectivo medido (log(182) / log(10)
+    ≈ 2,26, redondeado a 2,3): 76,9 s × 10^2,3 ≈ 15.340 s ≈ **4,3 horas**, si
+    se mantiene el crecimiento observado entre 10.000 y 100.000.
 
 Son extrapolaciones: a 1.000.000 influyen la memoria caché, el recolector de
 basura y el tamaño de `recurrentes`, que a 10.000 no se notan. Para las
