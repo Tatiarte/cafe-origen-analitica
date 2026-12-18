@@ -453,8 +453,9 @@ resolución del reloj.
 ### Proyección a 1.000.000 de ventas
 - Funciones lineales: se multiplica por 100 (por ejemplo, `totalVendido` pasa
   de 0,113 ms a ≈ 11 ms).
-- `clientesRecurrentes`: entre **2,1 horas** (cuadrático puro desde n = 100.000
-  con 76,9 s) y **4,3 horas** (exponente efectivo medido ≈ 2,3). Desde n =
+- `clientesRecurrentes`: dos escenarios, no un intervalo garantizado:
+  **2,1 horas** (cuadrático puro desde n = 100.000 con 76,9 s) o **4,3 horas**
+  (exponente efectivo medido ≈ 2,3). Desde n =
   10.000 con cuadrático puro daría 70 minutos, pero de 10.000 a 100.000 el
   tiempo creció x182 y no x100, así que esa cota es poco confiable.
 - Son extrapolaciones: a ese tamaño influyen la memoria caché y el recolector
@@ -538,3 +539,116 @@ Criterio: primero cuánto crece el tiempo, luego la memoria adicional, y por
     La estructura general del documento se puede conservar. No considero
     necesario reescribirlo: los ajustes son puntuales y mejoran la
     precisión técnica.
+
+-   **Ajustes aplicados:**
+
+    -   **Proyección:** en `RENDIMIENTO.md` y en esta bitácora, 2,1 h y
+        4,3 h ahora aparecen como dos escenarios (cuadrático y medido), no
+        como un intervalo.
+    -   **Copias de objetos:** se revisó el código de `totalCiudadCadena`.
+        El primer `map` devuelve `{ ...venta, ciudad: ... }`: el operador de
+        propagación crea un objeto nuevo por cada venta, así que sí hay n
+        copias de objetos además de los 3 arreglos. Se dejó anotado en la
+        tabla de `RENDIMIENTO.md`.
+    -   **`topProductosPorValor`:** sin cambios.
+    -   **Orden de `clientesRecurrentes`:** queda pendiente para cuando se
+        implemente la versión optimizada; el Minireto 8 pide solo la idea.
+        (Resuelto en el Minireto 9, ver "Probar".)
+
+## Minireto 9 - Optimización de clientes recurrentes (Set y Map)
+
+Meta del marketplace: cualquier reporte debe responder en menos de 1 segundo
+con 100.000 ventas. La versión original tardó 76,9 s con 100.000 (Minireto 6).
+
+### 1. Entender
+- **Entrada:** un arreglo `ventas` con la estructura del Día 1. Solo importa la
+  propiedad `cliente`.
+- **Salida:** un arreglo con los códigos de los clientes que compraron más de
+  una vez, cada uno **una sola vez** (sin repetidos).
+- **Restricciones:** no modificar `ventas`; con 100.000 ventas debe tardar
+  menos de 1 s; el orden de salida puede cambiar respecto a la original, así
+  que se comparan los resultados ordenados.
+
+### 2. Ejemplos con casos borde
+
+| Entrada (clientes) | Salida esperada | Por qué |
+|---|---|---|
+| Día 1 (12 ventas) | C01, C02, C03 | C01 compra 3 veces; C02 y C03, 2 veces |
+| `[]` | `[]` | No hay ventas |
+| C01 | `[]` | Una sola venta no es recurrencia |
+| C01, C02, C03 | `[]` | Todos distintos |
+| C01, C01, C01 | C01 | Aparece una vez en la salida aunque compre 3 veces |
+
+### 3. Fuerza bruta y su complejidad
+Es la función original del compañero: compara cada venta con todas las
+siguientes (ciclos anidados) y usa `includes` para no repetir. Hace
+n(n-1)/2 comparaciones: **O(n²)** en tiempo y O(n) en memoria
+(ver Minireto 6).
+
+### 4. Idea de optimización
+El trabajo repetido es volver a buscar a un cliente que ya se vio. Si se guarda
+cada cliente visto en una estructura donde preguntar "¿ya lo vi?" cuesta
+O(1), basta **un solo recorrido**:
+- **Set:** un Set `vistos` y otro `recurrentes`. Si el cliente ya está en
+  `vistos`, se agrega a `recurrentes`; si no, se agrega a `vistos`. Como un Set
+  no admite repetidos, desaparece el `includes`.
+- **Map:** guarda cuántas compras hizo cada cliente (clave = cliente, valor =
+  compras). Los recurrentes son los que tienen 2 o más.
+
+### 5. Implementar
+En `analitica.js` (sección MINIRETO 9):
+- `clientesRecurrentesSet(ventas)`: usa `has` y `add`.
+- `comprasPorCliente(ventas)`: devuelve el Map de compras, usa `has`, `get` y
+  `set`. Con el Día 1: C01 => 3, C02 => 2, C03 => 2, y los demás => 1.
+- `clientesRecurrentesMap(ventas)`: recorre ese Map y se queda con los que
+  tienen 2 o más compras.
+
+### 6. Probar
+`src/recurrentes.js` compara las tres versiones con los resultados ordenados
+(`[...arr].sort()`, copia para no modificar el original):
+
+| Conjunto de prueba | Recurrentes | Resultado |
+|---|---|---|
+| Día 1 (12 ventas) | 3 (C01, C02, C03) | OK |
+| 5.000 ventas generadas | 1.318 | OK |
+| Arreglo vacío | 0 | OK |
+
+Sobre el orden (pendiente del Minireto 8): con el Día 1 las tres versiones
+devuelven C01, C02, C03 en el mismo orden. Con datos generados el orden puede
+cambiar: la original anota a cada cliente en el orden de su **primera
+compra** (el ciclo de `i` avanza en orden); el Map también, porque guarda las
+claves en el orden en que se agregan, así que da el **mismo orden que la
+original**; el Set los anota en el orden de su **segunda compra**, que puede
+ser distinto. Los clientes son los mismos, por eso se compara ordenado.
+
+### Tiempos medidos (`console.time`)
+
+| n | Original (ms) | Set (ms) | Map (ms) |
+|---|---|---|---|
+| 1.000 | 3,35 | 0,06 | 0,07 |
+| 10.000 | 360,91 | 0,80 | 1,18 |
+| 100.000 | no se ejecuta (76.900 ms en el Minireto 6) | 8,55 | 8,14 |
+
+- **Set y Map crecen lineal:** al multiplicar n por 10, el tiempo se multiplica
+  por unas 10 (0,06 → 0,80 → 8,55 ms). Son **O(n)**.
+- **La original crece cuadrático:** de 1.000 a 10.000 se multiplicó por 108
+  (cerca de 10² = 100). Es **O(n²)**.
+- Con 100.000 ventas, Set y Map tardan unos **8 ms**, muy por debajo del
+  segundo que exige el marketplace. La original tardó 76,9 s: unas 9.000 veces
+  más.
+- Una segunda corrida dio valores casi iguales (Set 9,1 ms y Map 8 ms con
+  100.000).
+
+### Intercambio entre tiempo y memoria
+- **Tiempo:** pasa de O(n²) a **O(n)**: un solo recorrido y cada consulta al Set
+  o al Map cuesta O(1).
+- **Memoria:** las versiones nuevas guardan a cada cliente distinto una vez
+  (`vistos` y `recurrentes` en el Set; el Map de compras). Eso es **O(k)**, con
+  k = clientes distintos. En el peor caso (todos los clientes distintos) k = n,
+  así que la memoria extra es **O(n)**. Con el generador hay hasta n/3
+  clientes distintos, así que sigue siendo proporcional a n.
+- La original también usaba O(n) (el arreglo `recurrentes`), pero las nuevas
+  guardan **más** cosas: también los clientes que compraron una sola vez.
+- **Conclusión:** se gasta un poco más de memoria (proporcional a los clientes)
+  a cambio de pasar de minutos a milisegundos. Con el límite del marketplace
+  (1 s) el intercambio vale la pena.

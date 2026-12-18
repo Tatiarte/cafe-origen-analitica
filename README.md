@@ -2,7 +2,7 @@
 
 ## ¿Qué es?
 
-Motor de análisis de ventas de Café Origen. Lee un historial de ventas, calcula indicadores de negocio y los muestra en un reporte por consola, sin necesidad de abrir el código. Versión actual: **v0.1**.
+Motor de análisis de ventas de Café Origen. Lee un historial de ventas, calcula indicadores de negocio y los muestra en un reporte por consola, sin necesidad de abrir el código. Versión actual: **v0.2**. El rendimiento del motor está documentado en [RENDIMIENTO.md](RENDIMIENTO.md).
 
 ## Cómo ejecutarlo
 
@@ -16,8 +16,10 @@ node src/verificar.js   # verifica que ciclo y métodos den el mismo resultado
 node src/depuracion.js  # COMPLEMENTARIO: reproduce los errores reportados
 node src/medir.js       # mide cuántas operaciones hace cada función (Big O)
 node src/tiempos.js     # COMPLEMENTARIO: mide el tiempo real de clientesRecurrentes
+node src/rendimiento.js # COMPLEMENTARIO: mide el tiempo de cada función con n = 10.000
+node src/recurrentes.js # verifica y mide las 3 versiones de clientes recurrentes (original, Set y Map)
 ```
-> **Nota:** `src/depuracion.js` y `src/tiempos.js` no son entregables
+> **Nota:** `src/depuracion.js`, `src/tiempos.js` y `src/rendimiento.js` no son entregables
 > exigidos por los minirretos. Son archivos complementarios que se agregaron
 > por decisión propia para mantener el proyecto ordenado:
 > - `depuracion.js` (Minireto 4): reproduce los dos errores reportados
@@ -25,6 +27,11 @@ node src/tiempos.js     # COMPLEMENTARIO: mide el tiempo real de clientesRecurre
 >   de ejemplo.
 > - `tiempos.js` (Minireto 6): verifica `clientesRecurrentes` y mide su
 >   tiempo real con distintos tamaños, separado de `analitica.js`.
+> - `rendimiento.js` (Minireto 8): mide el tiempo de cada función del motor
+>   con 10.000 ventas para llenar `RENDIMIENTO.md` con evidencia.
+>
+> `src/learning.js` tampoco es un entregable: son ejercicios de práctica de
+> JavaScript.
 
 ## Preguntas que responde
 
@@ -37,6 +44,7 @@ node src/tiempos.js     # COMPLEMENTARIO: mide el tiempo real de clientesRecurre
 - ¿Cómo le fue a un día específico? (y qué muestra un día sin ventas)
 - ¿Cómo crece el trabajo de cada función cuando crecen los datos?
 - ¿Qué clientes compraron más de una vez, y por qué ese reporte se vuelve lento?
+- ¿Cuántas compras hizo cada cliente, y cómo obtener los recurrentes en milisegundos con 100.000 ventas?
 - ¿Cuánta memoria extra usa cada función y cuándo conviene un recorrido único frente a una cadena de métodos?
 
 ## Estructura del proyecto
@@ -53,8 +61,12 @@ cafe-origen-analitica/
 │   ├── reporte.js
 │   ├── generador.js
 │   ├── medir.js
-│   └── tiempos.js      <- complementario (no lo pide el reto)
+│   ├── tiempos.js      <- complementario (no lo pide el reto)
+│   ├── rendimiento.js  <- complementario (no lo pide el reto)
+│   ├── recurrentes.js
+│   └── learning.js     <- práctica personal
 ├── bitacora.md
+├── RENDIMIENTO.md
 └── README.md
 ```
 
@@ -67,3 +79,5 @@ cafe-origen-analitica/
 - Minireto 5: generador de datos y medición de complejidad (Big O).
 - Minireto 6: diagnóstico de complejidad cuadrática.
 - Minireto 7: complejidad espacial (cadena de métodos vs. una pasada).
+- Minireto 8: documento de rendimiento `RENDIMIENTO.md` (v0.2).
+- Minireto 9: clientes recurrentes optimizados con Set y Map, de O(n²) a O(n).

@@ -290,6 +290,59 @@ function totalCiudadUnaPasada(ventas, ciudad) {
     return total;
 }
 
+// ==================================================================
+// MINIRETO 9: optimización de clientesRecurrentes
+// Idea del plan del Minireto 8: en vez de comparar cada venta con todas
+// las demás, se recorre UNA sola vez y se guarda lo que ya se vio en una
+// estructura donde buscar cuesta tiempo constante (Set o Map).
+// ==================================================================
+
+// Versión con dos Set:
+// - vistos: clientes que ya aparecieron al menos una vez
+// - recurrentes: clientes que aparecieron por segunda vez (o más)
+// has y add cuestan O(1), así que la función es O(n) en tiempo.
+// Memoria: O(k), k = clientes distintos (cada cliente se guarda una vez).
+// Un Set no admite repetidos, por eso no hace falta el includes del original.
+// Arreglo vacío -> []
+function clientesRecurrentesSet(ventas) {
+    const vistos = new Set();
+    const recurrentes = new Set();
+    for (const venta of ventas) {
+        if (vistos.has(venta.cliente)) {        // ¿ya lo había visto? -> es recurrente
+            recurrentes.add(venta.cliente);
+        } else {
+            vistos.add(venta.cliente);          // primera vez que aparece
+        }
+    }
+    return [...recurrentes];                     // Set -> arreglo (con el operador de propagación)
+}
+
+// Versión con Map: guarda CUÁNTAS compras hizo cada cliente.
+// Clave = código del cliente, valor = número de compras.
+// get, set y has cuestan O(1): una sola pasada -> O(n). Memoria O(k).
+// Arreglo vacío -> Map vacío
+function comprasPorCliente(ventas) {
+    const compras = new Map();
+    for (const venta of ventas) {
+        const actual = compras.has(venta.cliente) ? compras.get(venta.cliente) : 0;
+        compras.set(venta.cliente, actual + 1);
+    }
+    return compras;
+}
+
+// Recurrentes a partir del Map: los que tienen 2 compras o más.
+// Recorre el Map (k entradas, k <= n), así que sigue siendo O(n).
+// Arreglo vacío -> []
+function clientesRecurrentesMap(ventas) {
+    const recurrentes = [];
+    for (const [cliente, cantidad] of comprasPorCliente(ventas)) {
+        if (cantidad >= 2) {
+            recurrentes.push(cliente);
+        }
+    }
+    return recurrentes;
+}
+
 module.exports = {
     valorVenta,
     totalVendido,
@@ -311,5 +364,8 @@ module.exports = {
     primeraVenta,
     clientesRecurrentes,
     totalCiudadCadena,
-    totalCiudadUnaPasada
+    totalCiudadUnaPasada,
+    clientesRecurrentesSet,     // Minireto 9
+    comprasPorCliente,          // Minireto 9
+    clientesRecurrentesMap      // Minireto 9
 };
